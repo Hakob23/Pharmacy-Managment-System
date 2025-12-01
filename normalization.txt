@@ -1,0 +1,426 @@
+================================================================================
+              PHARMACY MANAGEMENT SYSTEM - NORMALIZATION REPORT
+================================================================================
+
+                              TABLE OF CONTENTS
+--------------------------------------------------------------------------------
+1. Introduction to Normalization
+2. First Normal Form (1NF) Analysis
+3. Second Normal Form (2NF) Analysis
+4. Third Normal Form (3NF) Analysis
+5. Summary Table
+6. Conclusion
+
+================================================================================
+                    1. INTRODUCTION TO NORMALIZATION
+================================================================================
+
+Normalization is a database design technique used to organize tables to reduce
+data redundancy and improve data integrity. The process involves dividing 
+large tables into smaller, related tables and defining relationships between
+them.
+
+The Pharmacy Management System database has been designed following 
+normalization principles up to Third Normal Form (3NF).
+
+BENEFITS OF NORMALIZATION:
+- Eliminates redundant data
+- Ensures data dependencies make sense
+- Reduces data modification anomalies
+- Simplifies queries and maintenance
+- Improves database performance
+
+================================================================================
+                    2. FIRST NORMAL FORM (1NF) ANALYSIS
+================================================================================
+
+REQUIREMENTS FOR 1NF:
+- Each table cell must contain a single (atomic) value
+- Each record must be unique (has a primary key)
+- No repeating groups or arrays
+- Each column must have a unique name
+
+--------------------------------------------------------------------------------
+TABLE: EMPLOYEES
+--------------------------------------------------------------------------------
+Complies with 1NF:
+[✓] Each column contains atomic values
+    - first_name: Single value (e.g., "John")
+    - last_name: Single value (e.g., "Smith")
+    - email: Single value (e.g., "john@email.com")
+    - role: Single value from ENUM (e.g., "Pharmacist")
+[✓] Primary Key: employee_id (unique identifier)
+[✓] No repeating groups (no multiple phone numbers in one field)
+[✓] All columns have unique names
+
+--------------------------------------------------------------------------------
+TABLE: SUPPLIERS
+--------------------------------------------------------------------------------
+Complies with 1NF:
+[✓] Each column contains atomic values
+    - company_name: Single company name
+    - contact_person: Single contact name
+    - address, city, country: Separated into individual fields
+[✓] Primary Key: supplier_id
+[✓] No repeating groups
+[✓] All columns have unique names
+
+--------------------------------------------------------------------------------
+TABLE: MEDICINES
+--------------------------------------------------------------------------------
+Complies with 1NF:
+[✓] Each column contains atomic values
+    - medicine_name: Single medicine name
+    - category: Single category from ENUM
+    - dosage: Single dosage value
+[✓] Primary Key: medicine_id
+[✓] No repeating groups (suppliers stored in separate junction table)
+[✓] All columns have unique names
+
+--------------------------------------------------------------------------------
+TABLE: MEDICINE_SUPPLIERS
+--------------------------------------------------------------------------------
+Complies with 1NF:
+[✓] Each column contains atomic values
+[✓] Primary Key: medicine_supplier_id
+[✓] No repeating groups
+[✓] Resolves many-to-many relationship atomically
+
+--------------------------------------------------------------------------------
+TABLE: CUSTOMERS
+--------------------------------------------------------------------------------
+Complies with 1NF:
+[✓] Each column contains atomic values
+    - Name split into first_name and last_name (atomic)
+    - Single email, single phone per customer
+[✓] Primary Key: customer_id
+[✓] No repeating groups (purchases stored in Sales table)
+[✓] All columns have unique names
+
+--------------------------------------------------------------------------------
+TABLE: PRESCRIPTIONS
+--------------------------------------------------------------------------------
+Complies with 1NF:
+[✓] Each column contains atomic values
+    - doctor_name: Single doctor name
+    - Single diagnosis per prescription
+[✓] Primary Key: prescription_id
+[✓] No repeating groups (medicines linked via Sales/Sale_Items)
+[✓] All columns have unique names
+
+--------------------------------------------------------------------------------
+TABLE: SALES
+--------------------------------------------------------------------------------
+Complies with 1NF:
+[✓] Each column contains atomic values
+    - Single customer, employee, prescription per sale
+    - Single payment method per transaction
+[✓] Primary Key: sale_id
+[✓] No repeating groups (items stored in Sale_Items)
+[✓] All columns have unique names
+
+--------------------------------------------------------------------------------
+TABLE: SALE_ITEMS
+--------------------------------------------------------------------------------
+Complies with 1NF:
+[✓] Each column contains atomic values
+    - Single medicine per line item
+    - Single quantity, single price per item
+[✓] Primary Key: sale_item_id
+[✓] No repeating groups
+[✓] All columns have unique names
+
+
+================================================================================
+                    3. SECOND NORMAL FORM (2NF) ANALYSIS
+================================================================================
+
+REQUIREMENTS FOR 2NF:
+- Must be in 1NF
+- All non-key attributes must be fully functionally dependent on the 
+  entire primary key (no partial dependencies)
+- Applies primarily to tables with composite keys
+
+--------------------------------------------------------------------------------
+TABLE: EMPLOYEES
+--------------------------------------------------------------------------------
+Complies with 2NF:
+[✓] Is in 1NF
+[✓] Single-column primary key (employee_id)
+[✓] All attributes depend on employee_id:
+    - first_name → depends on employee_id
+    - last_name → depends on employee_id
+    - email → depends on employee_id
+    - role → depends on employee_id
+    - hire_date → depends on employee_id
+    - salary → depends on employee_id
+
+--------------------------------------------------------------------------------
+TABLE: SUPPLIERS
+--------------------------------------------------------------------------------
+Complies with 2NF:
+[✓] Is in 1NF
+[✓] Single-column primary key (supplier_id)
+[✓] All attributes fully depend on supplier_id:
+    - company_name → depends on supplier_id
+    - contact_person → depends on supplier_id
+    - All contact info → depends on supplier_id
+
+--------------------------------------------------------------------------------
+TABLE: MEDICINES
+--------------------------------------------------------------------------------
+Complies with 2NF:
+[✓] Is in 1NF
+[✓] Single-column primary key (medicine_id)
+[✓] All attributes fully depend on medicine_id:
+    - medicine_name → depends on medicine_id
+    - category, dosage, price → depend on medicine_id
+    - stock_quantity → depends on medicine_id
+    - expiry_date → depends on medicine_id
+
+--------------------------------------------------------------------------------
+TABLE: MEDICINE_SUPPLIERS
+--------------------------------------------------------------------------------
+Complies with 2NF:
+[✓] Is in 1NF
+[✓] Has composite logical key (medicine_id, supplier_id)
+[✓] Attributes depend on the full combination:
+    - supply_price → depends on BOTH medicine_id AND supplier_id
+      (same medicine may have different prices from different suppliers)
+    - last_supply_date → depends on BOTH medicine_id AND supplier_id
+    - quantity_supplied → depends on BOTH medicine_id AND supplier_id
+
+    No partial dependencies exist:
+    - supply_price does NOT depend on medicine_id alone
+    - supply_price does NOT depend on supplier_id alone
+
+--------------------------------------------------------------------------------
+TABLE: CUSTOMERS
+--------------------------------------------------------------------------------
+Complies with 2NF:
+[✓] Is in 1NF
+[✓] Single-column primary key (customer_id)
+[✓] All attributes fully depend on customer_id
+
+--------------------------------------------------------------------------------
+TABLE: PRESCRIPTIONS
+--------------------------------------------------------------------------------
+Complies with 2NF:
+[✓] Is in 1NF
+[✓] Single-column primary key (prescription_id)
+[✓] All attributes fully depend on prescription_id:
+    - doctor_name → depends on prescription_id
+    - prescription_date → depends on prescription_id
+    - diagnosis → depends on prescription_id
+
+--------------------------------------------------------------------------------
+TABLE: SALES
+--------------------------------------------------------------------------------
+Complies with 2NF:
+[✓] Is in 1NF
+[✓] Single-column primary key (sale_id)
+[✓] All attributes fully depend on sale_id:
+    - sale_date → depends on sale_id
+    - total_amount → depends on sale_id
+    - payment_method → depends on sale_id
+
+--------------------------------------------------------------------------------
+TABLE: SALE_ITEMS
+--------------------------------------------------------------------------------
+Complies with 2NF:
+[✓] Is in 1NF
+[✓] Single-column primary key (sale_item_id)
+[✓] All attributes fully depend on sale_item_id:
+    - quantity → depends on sale_item_id
+    - unit_price → depends on sale_item_id (price at time of sale)
+    - line_total → depends on sale_item_id
+
+
+================================================================================
+                    4. THIRD NORMAL FORM (3NF) ANALYSIS
+================================================================================
+
+REQUIREMENTS FOR 3NF:
+- Must be in 2NF
+- No transitive dependencies (non-key attributes must not depend on 
+  other non-key attributes)
+- Every non-key attribute must depend directly on the primary key
+
+--------------------------------------------------------------------------------
+TABLE: EMPLOYEES
+--------------------------------------------------------------------------------
+Complies with 3NF:
+[✓] Is in 2NF
+[✓] No transitive dependencies:
+    - salary does NOT depend on role (different employees with same role 
+      can have different salaries)
+    - All attributes depend directly on employee_id
+    - No attribute determines another non-key attribute
+
+--------------------------------------------------------------------------------
+TABLE: SUPPLIERS
+--------------------------------------------------------------------------------
+Complies with 3NF:
+[✓] Is in 2NF
+[✓] No transitive dependencies:
+    - city does NOT determine country (stored independently)
+    - contact_person does NOT determine email
+    - All attributes depend directly on supplier_id
+
+--------------------------------------------------------------------------------
+TABLE: MEDICINES
+--------------------------------------------------------------------------------
+Complies with 3NF:
+[✓] Is in 2NF
+[✓] No transitive dependencies:
+    - category does NOT determine price (same category, different prices)
+    - generic_name does NOT determine medicine_name
+    - expiry_date does NOT depend on manufacture_date (stored independently)
+    - All attributes depend directly on medicine_id
+
+    Design Decision: 
+    - Supplier information is NOT stored in Medicines table
+    - This prevents transitive dependency where medicine → supplier → 
+      supplier_details
+    - Instead, Medicine_Suppliers junction table handles this relationship
+
+--------------------------------------------------------------------------------
+TABLE: MEDICINE_SUPPLIERS
+--------------------------------------------------------------------------------
+Complies with 3NF:
+[✓] Is in 2NF
+[✓] No transitive dependencies:
+    - supply_price does NOT determine quantity_supplied
+    - last_supply_date does NOT determine other attributes
+    - All attributes depend on the key combination
+
+--------------------------------------------------------------------------------
+TABLE: CUSTOMERS
+--------------------------------------------------------------------------------
+Complies with 3NF:
+[✓] Is in 2NF
+[✓] No transitive dependencies:
+    - address does NOT determine city (could have same address format 
+      in different cities)
+    - date_of_birth does NOT determine gender
+    - All attributes depend directly on customer_id
+
+--------------------------------------------------------------------------------
+TABLE: PRESCRIPTIONS
+--------------------------------------------------------------------------------
+Complies with 3NF:
+[✓] Is in 2NF
+[✓] No transitive dependencies:
+    - doctor_name does NOT determine hospital_clinic (same doctor can 
+      work at multiple clinics)
+    - doctor_license_no does NOT determine doctor_name (stored together
+      but both depend on prescription context)
+    - All attributes depend directly on prescription_id
+
+    Design Decision:
+    - Doctor information is stored with prescription rather than in 
+      separate Doctors table
+    - This is acceptable as we're not managing doctors as entities
+    - If doctor management was needed, a Doctors table would be created
+
+--------------------------------------------------------------------------------
+TABLE: SALES
+--------------------------------------------------------------------------------
+Complies with 3NF:
+[✓] Is in 2NF
+[✓] No transitive dependencies:
+    - customer_id does NOT determine employee_id
+    - payment_method does NOT determine payment_status
+    - total_amount does NOT determine payment_method
+    - All attributes depend directly on sale_id
+
+    Design Decision:
+    - Customer details are NOT stored in Sales (only customer_id FK)
+    - Employee details are NOT stored in Sales (only employee_id FK)
+    - This prevents transitive dependencies
+
+--------------------------------------------------------------------------------
+TABLE: SALE_ITEMS
+--------------------------------------------------------------------------------
+Complies with 3NF:
+[✓] Is in 2NF
+[✓] No transitive dependencies:
+    - unit_price does NOT determine quantity
+    - quantity does NOT determine discount_percent
+    - line_total is calculated but stored for historical accuracy
+    - All attributes depend directly on sale_item_id
+
+    Design Decision:
+    - Medicine details are NOT duplicated in Sale_Items
+    - unit_price is stored separately from Medicines.unit_price to 
+      capture price at time of sale (historical data)
+
+
+================================================================================
+                         5. SUMMARY TABLE
+================================================================================
+
++----------------------+--------+--------+--------+
+|       TABLE          |  1NF   |  2NF   |  3NF   |
++----------------------+--------+--------+--------+
+| Employees            |   ✓    |   ✓    |   ✓    |
+| Suppliers            |   ✓    |   ✓    |   ✓    |
+| Medicines            |   ✓    |   ✓    |   ✓    |
+| Medicine_Suppliers   |   ✓    |   ✓    |   ✓    |
+| Customers            |   ✓    |   ✓    |   ✓    |
+| Prescriptions        |   ✓    |   ✓    |   ✓    |
+| Sales                |   ✓    |   ✓    |   ✓    |
+| Sale_Items           |   ✓    |   ✓    |   ✓    |
++----------------------+--------+--------+--------+
+
+All 8 tables comply with First, Second, and Third Normal Forms.
+
+
+================================================================================
+                           6. CONCLUSION
+================================================================================
+
+The Pharmacy Management System database has been carefully designed to meet
+Third Normal Form (3NF) requirements:
+
+KEY DESIGN DECISIONS THAT ENSURE NORMALIZATION:
+
+1. SEPARATION OF ENTITIES
+   - Employees, Customers, and Suppliers are separate tables
+   - No mixing of entity data in transaction tables
+
+2. JUNCTION TABLE FOR MANY-TO-MANY
+   - Medicine_Suppliers resolves the M:N relationship
+   - Prevents repeating groups in Medicines or Suppliers
+
+3. PROPER USE OF FOREIGN KEYS
+   - Sales references Customers, Employees, Prescriptions via FK
+   - Sale_Items references Sales and Medicines via FK
+   - No redundant data storage
+
+4. ATOMIC VALUES
+   - Names split into first_name and last_name
+   - Address components separated
+   - Single values in all fields
+
+5. NO TRANSITIVE DEPENDENCIES
+   - Customer details accessed via customer_id, not stored in Sales
+   - Medicine details accessed via medicine_id, not duplicated
+   - Supplier details accessed via supplier_id
+
+6. HISTORICAL DATA PRESERVATION
+   - unit_price stored in Sale_Items captures price at sale time
+   - This is not redundancy but necessary historical record
+
+BENEFITS ACHIEVED:
+- Data integrity through proper relationships
+- No update anomalies
+- No insertion anomalies
+- No deletion anomalies
+- Efficient storage with minimal redundancy
+- Easy maintenance and scalability
+
+================================================================================
+                          END OF REPORT
+================================================================================
+
